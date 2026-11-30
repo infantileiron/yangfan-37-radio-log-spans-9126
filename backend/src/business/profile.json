@@ -19,7 +19,7 @@
     "action": "估计备档"
   },
   "algorithm": "弹性网回归与留出绝对残差缓冲",
-  "method": "只在训练录音标准化后用折内标准化的网格交叉验证拟合 ElasticNet。校准录音计算绝对残差的 90% 经验分位，独立留出评估 MAE 与预测区间覆盖。将保守可归档量裁到物理上限，低于门槛的缺额按频段汇总。",
+  "method": "按原节目编号分组后划分：同档记录只进训练、校准、留出中的一侧，训练内交叉验证也按原节目分组，避免同档转录跨折泄漏。缺原节目编号的历史记录不参加训练、校准与回测。只在训练录音标准化后用折内标准化的网格交叉验证拟合 ElasticNet。校准录音计算绝对残差的 90% 经验分位，独立留出评估 MAE 与预测区间覆盖。将保守可归档量裁到物理上限，低于门槛的缺额按频段汇总。",
   "seed_name": "海湾广播_broadcast-recapture_2026-11-29.csv",
   "scenario": [
     "08:10 录音员归档 海湾广播_broadcast-recapture_2026-11-29.csv。",
@@ -36,6 +36,13 @@
       "type": "text",
       "choices": null,
       "optional": false
+    },
+    {
+      "key": "program_id",
+      "label": "原节目编号",
+      "type": "text",
+      "choices": null,
+      "optional": true
     },
     {
       "key": "split",
@@ -122,6 +129,10 @@
     {
       "key": "sample_id",
       "label": "记录编号"
+    },
+    {
+      "key": "program_id",
+      "label": "原节目编号"
     },
     {
       "key": "band",

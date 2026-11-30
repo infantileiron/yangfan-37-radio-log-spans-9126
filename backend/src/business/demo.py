@@ -20,6 +20,9 @@ def demo_rows():
                 overlap = clear*rng.uniform(.04,.48)
                 spill, reels = rng.uniform(.03,.6),rng.randint(1,7)
                 usable = max(0, min(clear, .98*clear-.90*overlap-9*spill+.4*reels+rng.gauss(0,1.9)))
-            rows.append(dict(sample_id=f"HB-{tag}{idx+1:02d}",split=split,band=BANDS[idx%3],raw=raw,
+            # Two records per program so the demo exercises program-level
+            # grouping: each pair shares an id and its records never diverge.
+            rows.append(dict(sample_id=f"HB-{tag}{idx+1:02d}",program_id=f"HB-{tag}{idx//2+1:02d}",
+                             split=split,band=BANDS[idx%3],raw=raw,
                              clear=clear,overlap=overlap,spill=spill,reels=reels,usable=usable))
     return rows

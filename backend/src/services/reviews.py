@@ -32,7 +32,8 @@ def sign(run_id, body, reviewer):
             raise HTTPException(422, "签审样本不属于这次计算。")
         if body.decision == Decision.APPROVE and not samples:
             raise HTTPException(422, "签发至少需要勾选一条结果。")
-        review = Review(run_id=run_id, decision=body.decision.value, samples=samples, note=body.note, reviewer=reviewer)
+        review = Review(run_id=run_id, decision=body.decision.value, samples=samples, note=body.note, reviewer=reviewer,
+                        version=run.revision)
         db.add(review)
         record(db, reviewer, f"review_{body.decision.value}", run_id)
         try:

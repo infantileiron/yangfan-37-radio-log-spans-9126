@@ -23,7 +23,9 @@ def dataset_csv(dataset_id):
 
 def run_details(run_id):
     with Session() as db:
-        result = run_view(runs.require(db, run_id), include_result=True)
+        run = runs.require(db, run_id)
+        result = run_view(run, include_result=True)
         review = reviews.lookup(db, run_id)
         result["review"] = review_view(review) if review else None
+        result.update(runs.state(db, run))
         return result

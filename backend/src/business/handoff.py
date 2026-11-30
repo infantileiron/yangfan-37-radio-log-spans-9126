@@ -7,7 +7,8 @@ def compile_rows(rows, predictions, margin, target):
     for row, value in zip(rows, predictions):
         conservative = floor(max(0.0, float(value)-margin)*10)/10
         missing = ceil(max(0, target-conservative)*10)/10
-        output.append(dict(sample_id=row["sample_id"],band=row["band"],estimated=round(float(value),2),
+        output.append(dict(sample_id=row["sample_id"], program_id=row.get("program_id") or None,
+                           band=row["band"], estimated=round(float(value),2),
                            floor=conservative,missing=missing,decision="补听" if missing else "可成档"))
     return sorted(output,key=lambda row:(-row["missing"],row["sample_id"]))
 
@@ -22,4 +23,12 @@ def project_handoff(result, approved):
             group["replay"].append(row["sample_id"])
             if row["sample_id"] in approved:
                 group["approved_replay"].append(row["sample_id"])
-    return {"rows":result["rows"], "frequency_bands":dict(groups)}
+    provenance = result.get("provenance") or {"destinations": [], "excluded": []}
+    return {
+        "rows": result["rows"],
+        "frequency_bands": dict(groups),
+        # Read back where every program went, and which historical records were
+        # skipped for want of an original program id.
+        "programs": provenance["destinations"],
+        "excluded": provenance["excluded"],
+    }

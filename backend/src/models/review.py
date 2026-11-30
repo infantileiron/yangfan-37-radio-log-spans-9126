@@ -15,4 +15,5 @@ class Review(Base):
     samples: Mapped[list] = mapped_column(JSON)
     note: Mapped[str] = mapped_column(Text)
     reviewer: Mapped[str] = mapped_column(String(160))
+    version: Mapped[int] = mapped_column(default=1)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)

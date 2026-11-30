@@ -26,17 +26,27 @@ def download(run_id):
 def signed_download(run_id):
     with Session() as db:
         run = runs.require(db, run_id)
-        review = reviews.lookup(db, run_id)
+        current, review, newer = runs.active(db, run.dataset_id)
+        if current is None:
+            raise HTTPException(409, "复核员签发后才能下载交接单。")
+        review = review or reviews.lookup(db, current.id)
         if review is None or review.decision != Decision.APPROVE.value:
             raise HTTPException(409, "复核员签发后才能下载交接单。")
         selected = set(review.samples)
         rows = [
             {**row, "reviewer": review.reviewer, "review_note": review.note}
-            for row in run.result["rows"] if row["sample_id"] in selected
+            for row in current.result["rows"] if row["sample_id"] in selected
         ]
         contents = render_csv(rows, result_keys() + ["reviewer", "review_note"], protect=True)
+        # Serve the handoff in force: a newer revision only replaces it once it
+        # has fully computed, and until then the old one is flagged for update.
         return Response(
             "\ufeff" + contents,
             media_type="text/csv",
-            headers={"Content-Disposition": f'attachment; filename="{run_id}-handoff.csv"'},
+            headers={
+                "Content-Disposition": f'attachment; filename="{current.id}-handoff.csv"',
+                "X-Handoff-Run": current.id,
+                "X-Handoff-Revision": str(current.revision),
+                "X-Handoff-Awaiting-Update": "true" if newer else "false",
+            },
         )
